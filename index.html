@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blok Hisob Pro - Zamonaviy Hisob Tizimi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #27ae60;
+            --primary-light: #2ecc71;
+            --primary-dark: #229954;
+            --secondary: #3498db;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #3498db;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --lighter: #f8f9fa;
+            --text: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border: #bdc3c7;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+            --shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(39, 174, 96, 0.05), rgba(52, 152, 219, 0.05), rgba(243, 156, 18, 0.05));
+            animation: gradientShift 15s ease infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, 50px); }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        h1 {
+            font-size: 48px;
+            color: var(--dark);
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-top: 10px;
+            animation: fadeIn 1s ease 0.3s both;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Tabs */
+        .tabs-container {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            animation: slideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s both;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 20px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.7);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .tab:hover::before {
+            left: 100%;
+        }
+
+        .tab:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border-color: var(--primary-dark);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.3);
+            transform: translateY(-4px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            animation: contentFadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes contentFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Products */
+        .product {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 16px 0;
+            padding: 18px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--lighter) 0%, rgba(255, 255, 255, 0.5) 100%);
+            border: 1px solid rgba(39, 174, 96, 0.1);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+            animation: slideInLeft 0.5s ease both;
+        }
+
+        .product::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: linear-gradient(180deg, var(--primary), var(--primary-light));
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.3s ease;
+        }
+
+        .product:hover::before {
+            transform: scaleY(1);
+        }
+
+        .product:hover {
+            background: linear-gradient(135deg, white 0%, var(--lighter) 100%);
+            transform: translateX(8px);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.15);
+            border-color: var(--primary);
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            margin-left: 15px;
+        }
+
+        .product-name {
+            font-weight: 700;
+            color: var(--dark);
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .product-volume {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            color: var(--primary);
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .product-image {
+            width: 70px;
+            height: 70px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: white;
+            padding: 8px;
+            box-shadow: var(--shadow-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .product-image:hover {
+            transform: scale(1.15) rotate(5deg);
+            box-shadow: 0 8px 16px rgba(39, 174, 96, 0.2);
+        }
+
+        .product input {
+            width: 100px;
+            height: 50px;
+            font-size: 20px;
+            text-align: center;
+            border-radius: 10px;
+            border: 2px solid var(--border);
+            background: white;
+            color: var(--dark);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-left: 15px;
+        }
+
+        .product input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.1);
+            outline: none;
+            transform: scale(1.05);
+        }
+
+        /* Buttons Container */
+        .buttons-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 30px 0;
+            animation: slideUp 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+        }
+
+        button {
+            padding: 18px 15px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            position: relative;
+            overflow: hidden;
+            min-height: 90px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: var(--shadow-md);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        button:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(-2px);
+        }
+
+        .btn-icon {
+            font-size: 28px;
+            animation: bounce 0.6s ease infinite;
+        }
+
+        .btn-text {
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .btn-green:hover {
+            box-shadow: 0 12px 28px rgba(39, 174, 96, 0.4);
+        }
+
+        .btn-yellow {
+            background: linear-gradient(135deg, var(--accent), #f1c40f);
+            color: white;
+        }
+
+        .btn-yellow:hover {
+            box-shadow: 0 12px 28px rgba(243, 156, 18, 0.4);
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+        }
+
+        .btn-blue:hover {
+            box-shadow: 0 12px 28px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-red {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            color: white;
+        }
+
+        .btn-red:hover {
+            box-shadow: 0 12px 28px rgba(231, 76, 60, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 550px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 25px;
+            border-radius: 20px 20px 0 0;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .close-modal {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 32px;
+            cursor: pointer;
+            color: white;
+            background: rgba(0, 0, 0, 0.2);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            border: none;
+            padding: 0;
+        }
+
+        .close-modal:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .date-time {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .nakladnoy-content {
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            background: linear-gradient(135deg, var(--lighter), rgba(255, 255, 255, 0.5));
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid var(--primary);
+            margin: 20px 0;
+            max-height: 350px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+
+        .total-line {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 24px;
+            margin-top: 20px;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(39, 174, 96, 0.1), rgba(46, 204, 113, 0.1));
+            border-radius: 12px;
+            border: 2px solid var(--primary);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .modal-btn {
+            padding: 16px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-btn-copy {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+        }
+
+        /* Option Cards */
+        .option-card {
+            background: linear-gradient(135deg, var(--lighter), rgba(255, 255, 255, 0.5));
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 2px solid transparent;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(39, 174, 96, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .option-card:hover::before {
+            opacity: 1;
+        }
+
+        .option-card:hover {
+            background: white;
+            transform: translateX(8px);
+            border-color: var(--primary);
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.15);
+        }
+
+        .option-title {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--dark);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .option-discount {
+            font-size: 32px;
+            font-weight: 900;
+            color: var(--danger);
+            margin: 12px 0;
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .option-desc {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 18px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            transform: translateX(150%);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 2000;
+            animation: slideInRight 0.5s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.error {
+            background: linear-gradient(135deg, var(--danger), #c0392b);
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(150%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Image Modal */
+        .image-modal {
+            display: none;
+            position: fixed;
+            z-index: 2001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .image-modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            max-width: 90%;
+            max-height: 90%;
+            animation: zoom 0.3s ease;
+        }
+
+        @keyframes zoom {
+            from {
+                transform: translate(-50%, -50%) scale(0.1);
+                opacity: 0;
+            }
+            to {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .close-image-modal {
+            position: absolute;
+            right: 35px;
+            top: 15px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 2002;
+            background: rgba(0, 0, 0, 0.3);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            padding: 0;
+        }
+
+        .close-image-modal:hover {
+            color: var(--primary);
+            transform: scale(1.2) rotate(90deg);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        /* History */
+        .history-list {
+            max-height: 450px;
+            overflow-y: auto;
+            margin: 20px 0;
+        }
+
+        .history-item {
+            background: linear-gradient(135deg, var(--lighter), rgba(255, 255, 255, 0.5));
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 10px;
+            border-left: 5px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .history-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            opacity: 0.1;
+            transition: width 0.3s ease;
+        }
+
+        .history-item:hover::before {
+            width: 100%;
+        }
+
+        .history-item:hover {
+            background: white;
+            transform: translateX(6px);
+            box-shadow: 0 6px 16px rgba(39, 174, 96, 0.12);
+        }
+
+        .history-date {
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+
+        .history-type {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .history-total {
+            color: var(--primary);
+            font-weight: 800;
+            float: right;
+            font-size: 16px;
+        }
+
+        .empty-message {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+            padding: 30px 20px;
+            font-size: 16px;
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--primary), var(--primary-light));
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--primary-dark), var(--primary));
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 36px;
+            }
+
+            .tabs-container {
+                flex-direction: column;
+            }
+
+            .tab {
+                min-width: auto;
+            }
+
+            .product {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .product-info {
+                margin-left: 0;
+                margin-top: 12px;
+            }
+
+            .product input {
+                margin-left: 0;
+                margin-top: 12px;
+            }
+
+            .buttons-container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .modal-content {
+                width: 95%;
+            }
+
+            button {
+                min-height: 80px;
+                font-size: 14px;
+            }
+
+            .btn-icon {
+                font-size: 24px;
+            }
+        }
+
+        /* Scroll reveal animation */
+        .scroll-reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .scroll-reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>📦 Blok Hisob Pro</h1>
+        <p class="subtitle">Zamonaviy va tezkor hisob tizimi</p>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" class="image-modal" onclick="closeImageModal()">
+        <button class="close-image-modal" onclick="closeImageModal()">&times;</button>
+        <img class="image-modal-content" id="modalImage" alt="Product">
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+        <div class="tab active" onclick="openTab('pet')">🍾 PET (1.5L)</div>
+        <div class="tab" onclick="openTab('rgb')">🥃 RGB (0.5L)</div>
+        <div class="tab" onclick="openTab('can')">🥫 CAN (0.45L)</div>
+    </div>
+
+    <!-- PET Tab -->
+    <div id="pet" class="tab-content active scroll-reveal">
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/bMzqRx18/sarbast-lite-pet.jpg" alt="Sarbast Lite PET" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Lite PET</div>
+                <div class="product-volume">1.5 litr</div>
+                <div class="product-price">115.479 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Lite PET" data-sum="115479">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/S4kty86y/sarbast-original-pet.jpg" alt="Sarbast Original PET" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Original PET</div>
+                <div class="product-volume">1.5 litr</div>
+                <div class="product-price">115.479 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Original PET" data-sum="115479">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/WN56c5DV/sarbast-special-pet.jpg" alt="Sarbast Special PET" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Special PET</div>
+                <div class="product-volume">1.5 litr</div>
+                <div class="product-price">115.479 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Special PET" data-sum="115479">
+        </div>
+    </div>
+
+    <!-- RGB Tab -->
+    <div id="rgb" class="tab-content scroll-reveal">
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/Df36mfB5/sarbast-lite-rgb.jpg" alt="Sarbast Lite RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Lite RGB</div>
+                <div class="product-volume">0.5 litr</div>
+                <div class="product-price">218.077 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Lite RGB" data-sum="218077">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/CKB8Smqd/sarbast-original-rgb.jpg" alt="Sarbast Original RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Original RGB</div>
+                <div class="product-volume">0.5 litr</div>
+                <div class="product-price">218.077 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Original RGB" data-sum="218077">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/1Yh9rJzD/sarbast-special-rgb.jpg" alt="Sarbast Special RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Special RGB</div>
+                <div class="product-volume">0.5 litr</div>
+                <div class="product-price">218.077 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Special RGB" data-sum="218077">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/VWzV4mcZ/tuborg-green-rgb.jpg" alt="Tuborg Green RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Tuborg Green RGB</div>
+                <div class="product-volume">0.5 litr</div>
+                <div class="product-price">268.307 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Tuborg Green RGB" data-sum="268307">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/HfgDGFrM/tuborg-lite-rgb.jpg" alt="Tuborg Lite RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Tuborg Lite RGB</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">268.307 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Tuborg Lite RGB" data-sum="268307">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/hxSDrBCM/zatecky-gus-svetly-rgb.jpg" alt="Zatecky Gus Svetly RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Svetly RGB</div>
+                <div class="product-volume">0.47 litr</div>
+                <div class="product-price">251.632 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Svetly RGB" data-sum="251632">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/7J9mDKmr/zatecky-gus-exportniy-rgb.jpg" alt="Zatecky Gus Exportniy RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Exportniy RGB</div>
+                <div class="product-volume">0.47 litr</div>
+                <div class="product-price">251.632 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Exportniy RGB" data-sum="251632">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/vvjXWMB2/carlsberg-pilsner-rgb.jpg" alt="Carlsberg Pilsner RGB" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Carlsberg Pilsner RGB</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">301.580 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Carlsberg Pilsner RGB" data-sum="301580">
+        </div>
+    </div>
+
+    <!-- CAN Tab -->
+    <div id="can" class="tab-content scroll-reveal">
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/przfWHxv/sarbast-lite-can.jpg" alt="Sarbast Lite CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Lite CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">241.529 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Lite CAN" data-sum="241529">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/4HjJZkb/sarbast-original-can.jpg" alt="Sarbast Original CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Original CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">241.529 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Original CAN" data-sum="241529">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/0yZjC2C3/sarbast-original-unfiltered-can.jpg" alt="Sarbast Original Unfiltered CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Original Unfiltered CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">241.529 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Original Unfiltered CAN" data-sum="241529">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/1t3Y7bZt/sarbast-special-can.jpg" alt="Sarbast Special CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Sarbast Special CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">241.529 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Sarbast Special CAN" data-sum="241529">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/hJJdrTK7/tuborg-green-can.jpg" alt="Tuborg Green CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Tuborg Green CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">321.968 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Tuborg Green CAN" data-sum="321968">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/SXLx1T0S/tuborg-lite-can.jpg" alt="Tuborg Lite CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Tuborg Lite CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">321.968 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Tuborg Lite CAN" data-sum="321968">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/KjyNrtH3/zatecky-gus-svetly-can.jpg" alt="Zatecky Gus Svetly CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Svetly CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">301.958 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Svetly CAN" data-sum="301958">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/wNFhH1MQ/zatecky-gus-exportniy-can.jpg" alt="Zatecky Gus Exportniy CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Exportniy CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">301.958 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Exportniy CAN" data-sum="301958">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/PsyfwQnh/zatecky-gus-krepkiy-can.jpg" alt="Zatecky Gus Krepkiy CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Krepkiy CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">301.958 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Krepkiy CAN" data-sum="301958">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/sp7s7dP3/zatecky-gus-nefiltrovaniy-can.jpg" alt="Zatecky Gus Nefiltrovaniy CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Zatecky Gus Nefiltrovaniy CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">301.958 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Zatecky Gus Nefiltrovaniy CAN" data-sum="301958">
+        </div>
+        <div class="product">
+            <img class="product-image" src="https://i.ibb.co/xS20VDMg/carlsberg-pilsner-can.jpg" alt="Carlsberg Pilsner CAN" onclick="openImageModal(this.src)">
+            <div class="product-info">
+                <div class="product-name">Carlsberg Pilsner CAN</div>
+                <div class="product-volume">0.45 litr</div>
+                <div class="product-price">361.896 UZS/блок</div>
+            </div>
+            <input type="number" min="0" value="0" data-name="Carlsberg Pilsner CAN" data-sum="361896">
+        </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="buttons-container">
+        <button class="btn-green" onclick="showNakladnoyModal()">
+            <div class="btn-icon">📝</div>
+            <div class="btn-text">Накладной</div>
+        </button>
+        <button class="btn-yellow" onclick="showOptavikOptions()">
+            <div class="btn-icon">🏷️</div>
+            <div class="btn-text">Оптовик</div>
+        </button>
+        <button class="btn-blue" onclick="showHistoryModal()">
+            <div class="btn-icon">📚</div>
+            <div class="btn-text">История</div>
+        </button>
+        <button class="btn-red" onclick="resetAll()">
+            <div class="btn-icon">🔄</div>
+            <div class="btn-text">Сброс</div>
+        </button>
+    </div>
+
+    <!-- Nakladnoy Modal -->
+    <div id="nakladnoyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle">НАКЛАДНОЙ</div>
+                <button class="close-modal" onclick="closeModal('nakladnoyModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="date-time" id="modalDateTime"></div>
+                <div class="nakladnoy-content" id="modalNakladnoyContent">
+                    <div class="empty-message">Mahsulot tanlang va blok sonini kiriting...</div>
+                </div>
+                <div class="total-line" id="modalTotal"></div>
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-copy" onclick="copyNakladnoy()">
+                        <span>📋</span> Копировать
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Optovik Options Modal -->
+    <div id="optavikOptionsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Выберите вариант скидки</div>
+                <button class="close-modal" onclick="closeModal('optavikOptionsModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="option-card" onclick="selectOptavikOption(1)">
+                    <div class="option-title">Вариант 1</div>
+                    <div class="option-discount">-10% / -5%</div>
+                    <div class="option-desc">Sarbast PET: 10% | Другие Sarbast: 5%</div>
+                </div>
+                <div class="option-card" onclick="selectOptavikOption(2)">
+                    <div class="option-title">Вариант 2</div>
+                    <div class="option-discount">-5% / -5%</div>
+                    <div class="option-desc">Все Sarbast: 5%</div>
+                </div>
+                <div class="option-card" onclick="selectOptavikOption(3)">
+                    <div class="option-title">Вариант 3</div>
+                    <div class="option-discount">-8% / -5%</div>
+                    <div class="option-desc">Sarbast PET: 8% | Другие Sarbast: 5%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="historyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">История Накладных</div>
+                <button class="close-modal" onclick="closeModal('historyModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="historyContent" class="history-list"></div>
+                <div class="modal-buttons">
+                    <button class="modal-btn modal-btn-copy" onclick="clearHistory()">
+                        <span>🗑️</span> Очистить историю
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        Natija nusxalandi!
+    </div>
+
+    <script>
+        // Telegram Bot Settings
+        const BOT_TOKEN = "8639293383:AAGNtjHKY3YkTJpnlFrD_SzB77s7VasiWjM";
+        const CHAT_ID = "855204630";
+
+        // Variables
+        let currentNakladnoyText = "";
+        let nakladnoyHistory = [];
+        let currentOptavikOption = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadHistory();
+            setupScrollReveal();
+            setupInputHandlers();
+        });
+
+        // Scroll Reveal Animation
+        function setupScrollReveal() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // Input Handlers
+        function setupInputHandlers() {
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('focus', function() {
+                    if (this.value == "0") this.value = "";
+                });
+                input.addEventListener('blur', function() {
+                    if (this.value == "") this.value = "0";
+                });
+                input.addEventListener('keyup', function(e) {
+                    if (e.key === 'Enter') {
+                        showNakladnoyModal();
+                    }
+                });
+            });
+        }
+
+        // Tab Management
+        function openTab(id) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            const tabs = document.querySelectorAll('.tab');
+            for(let tab of tabs) {
+                if(tab.getAttribute('onclick') && tab.getAttribute('onclick').includes(id)) {
+                    tab.classList.add('active');
+                    break;
+                }
+            }
+            
+            document.getElementById(id).classList.add('active');
+        }
+
+        // Modal Management
+        function showNakladnoyModal() {
+            generateNakladnoy();
+            document.getElementById('nakladnoyModal').classList.add('show');
+            document.getElementById('modalTitle').textContent = "НАКЛАДНОЙ";
+        }
+
+        function showOptavikOptions() {
+            document.getElementById('optavikOptionsModal').classList.add('show');
+        }
+
+        function selectOptavikOption(option) {
+            currentOptavikOption = option;
+            closeModal('optavikOptionsModal');
+            generateOptavik(option);
+            document.getElementById('nakladnoyModal').classList.add('show');
+            
+            let title = "";
+            switch(option) {
+                case 1: title = "НАКЛАДНОЙ (Оптовик -10%/-5%)"; break;
+                case 2: title = "НАКЛАДНОЙ (Оптовик -5%/-5%)"; break;
+                case 3: title = "НАКЛАДНОЙ (Оптовик -8%/-5%)"; break;
+            }
+            document.getElementById('modalTitle').textContent = title;
+        }
+
+        function showHistoryModal() {
+            displayHistory();
+            document.getElementById('historyModal').classList.add('show');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // Image Modal
+        function openImageModal(src) {
+            document.getElementById('modalImage').src = src;
+            document.getElementById('imageModal').style.display = "block";
+        }
+
+        function closeImageModal() {
+            document.getElementById('imageModal').style.display = "none";
+        }
+
+        // Utility Functions
+        function formatNumber(n) {
+            return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+        }
+
+        function getCurrentDateTime() {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            return `${day}.${month}.${year} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // Generate Nakladnoy
+        function generateNakladnoy() {
+            const dateTime = getCurrentDateTime();
+            document.getElementById('modalDateTime').textContent = `Дата: ${dateTime}`;
+
+            let allProducts = [];
+            let total = 0;
+            let totalBlocks = 0;
+            let hasProducts = false;
+
+            document.querySelectorAll('input').forEach(i => {
+                let blocks = parseInt(i.value);
+                if(blocks > 0) {
+                    hasProducts = true;
+                    let price = parseInt(i.dataset.sum);
+                    let sum = blocks * price;
+                    allProducts.push({
+                        name: i.dataset.name,
+                        blocks: blocks,
+                        price: price,
+                        sum: sum,
+                        discountPercent: 0
+                    });
+                    total += sum;
+                    totalBlocks += blocks;
+                }
+            });
+
+            let fullText = "📦 SARBAST НАКЛАДНАЯ\n\n";
+            fullText += "ℹ️ Обозначения:\n• PET — баклашка 1.5л\n• CAN — банка\n• RGB — стеклянная бутылка\n";
+            fullText += "━━━━━━━━━━━━━━━━━━\n";
+            fullText += "🧾 Накладной\n";
+
+            if (!hasProducts) {
+                fullText += "\nHech qanday mahsulot tanlanmadi!";
+                document.getElementById('modalTotal').textContent = "";
+            } else {
+                allProducts.forEach(p => {
+                    fullText += `• ${p.name} — ${p.blocks} блоков × ${formatNumber(p.price)} = ${formatNumber(p.sum)} UZS\n`;
+                });
+                fullText += "━━━━━━━━━━━━━━━━━━\n";
+                fullText += `📦 Всего блоков: ${totalBlocks}\n`;
+                fullText += `✅ ИТОГО: ${formatNumber(total)} UZS`;
+                document.getElementById('modalTotal').textContent = `ИТОГО: ${formatNumber(total)} UZS`;
+
+                sendToTelegram("НАКЛАДНОЙ", total, allProducts, dateTime);
+            }
+
+            document.getElementById('modalNakladnoyContent').innerText = fullText;
+            currentNakladnoyText = fullText;
+
+            if (hasProducts) {
+                const nakladnoyData = {
+                    id: Date.now(),
+                    type: "Накладной",
+                    date: dateTime,
+                    content: fullText,
+                    total: total,
+                    products: allProducts,
+                    fullText: fullText
+                };
+                saveToHistory(nakladnoyData);
+            }
+        }
+
+        // Generate Optovik
+        function generateOptavik(option) {
+            const dateTime = getCurrentDateTime();
+            document.getElementById('modalDateTime').textContent = `Дата: ${dateTime}`;
+
+            let allProducts = [];
+            let totalBeforeDiscount = 0;
+            let totalAfterDiscount = 0;
+            let totalBlocks = 0;
+            let hasProducts = false;
+
+            document.querySelectorAll('input').forEach(i => {
+                let blocks = parseInt(i.value);
+                if(blocks > 0) {
+                    hasProducts = true;
+                    let price = parseInt(i.dataset.sum);
+                    let sumBefore = blocks * price;
+                    let discountPercent = 0;
+                    let isSarbastPet = i.dataset.name === "Sarbast Lite PET" || 
+                                       i.dataset.name === "Sarbast Original PET" || 
+                                       i.dataset.name === "Sarbast Special PET";
+                    let isSarbast = i.dataset.name.includes("Sarbast");
+
+                    switch(option) {
+                        case 1:
+                            if (isSarbastPet) discountPercent = 10;
+                            else if (isSarbast) discountPercent = 5;
+                            break;
+                        case 2:
+                            if (isSarbast) discountPercent = 5;
+                            break;
+                        case 3:
+                            if (isSarbastPet) discountPercent = 8;
+                            else if (isSarbast) discountPercent = 5;
+                            break;
+                    }
+
+                    let priceAfterDiscount = Math.round(price * (100 - discountPercent) / 100);
+                    let sumAfter = blocks * priceAfterDiscount;
+                    if (discountPercent === 0) {
+                        priceAfterDiscount = price;
+                        sumAfter = sumBefore;
+                    }
+
+                    allProducts.push({
+                        name: i.dataset.name,
+                        blocks: blocks,
+                        price: price,
+                        priceAfterDiscount: priceAfterDiscount,
+                        sumBefore: sumBefore,
+                        sumAfter: sumAfter,
+                        discountPercent: discountPercent
+                    });
+
+                    totalBeforeDiscount += sumBefore;
+                    totalAfterDiscount += sumAfter;
+                    totalBlocks += blocks;
+                }
+            });
+
+            let optionTitle = "";
+            switch(option) {
+                case 1: optionTitle = "🏷️ Оптовик (-10% / -5%)"; break;
+                case 2: optionTitle = "🏷️ Оптовик (-5% / -5%)"; break;
+                case 3: optionTitle = "🏷️ Оптовик (-8% / -5%)"; break;
+            }
+
+            let fullText = "📦 SARBAST НАКЛАДНАЯ\n\n";
+            fullText += "ℹ️ Обозначения:\n• PET — баклашка 1.5л\n• CAN — банка\n• RGB — стеклянная бутылка\n";
+            fullText += "━━━━━━━━━━━━━━━━━━\n";
+            fullText += optionTitle + "\n";
+
+            if (!hasProducts) {
+                fullText += "\nHech qanday mahsulot tanlanmadi!";
+                document.getElementById('modalTotal').textContent = "";
+            } else {
+                allProducts.forEach(p => {
+                    let line = `• ${p.name} — ${p.blocks} блоков × ${formatNumber(p.priceAfterDiscount)} = ${formatNumber(p.sumAfter)} UZS`;
+                    if (p.discountPercent > 0) {
+                        line += ` (скидка ${p.discountPercent}%)`;
+                    }
+                    fullText += line + "\n";
+                });
+                fullText += "━━━━━━━━━━━━━━━━━━\n";
+                fullText += `📦 Всего блоков: ${totalBlocks}\n`;
+
+                const discountAmount = totalBeforeDiscount - totalAfterDiscount;
+                if (discountAmount > 0) {
+                    fullText += `💰 Без скидки: ${formatNumber(totalBeforeDiscount)} UZS\n`;
+                    fullText += `🎁 Скидка: -${formatNumber(discountAmount)} UZS\n\n`;
+                }
+                fullText += `✅ ИТОГО: ${formatNumber(totalAfterDiscount)} UZS`;
+                document.getElementById('modalTotal').textContent = `ИТОГО: ${formatNumber(totalAfterDiscount)} UZS`;
+
+                let typeName = "";
+                switch(option) {
+                    case 1: typeName = "Оптовик (-10%/-5%)"; break;
+                    case 2: typeName = "Оптовик (-5%/-5%)"; break;
+                    case 3: typeName = "Оптовик (-8%/-5%)"; break;
+                }
+
+                sendToTelegram(typeName, totalAfterDiscount, allProducts.map(p => ({
+                    name: p.name,
+                    blocks: p.blocks,
+                    price: p.price,
+                    sum: p.sumAfter,
+                    discountPercent: p.discountPercent
+                })), dateTime);
+            }
+
+            document.getElementById('modalNakladnoyContent').innerText = fullText;
+            currentNakladnoyText = fullText;
+
+            if (hasProducts) {
+                let typeName = "";
+                switch(option) {
+                    case 1: typeName = "Оптовик (-10%/-5%)"; break;
+                    case 2: typeName = "Оптовик (-5%/-5%)"; break;
+                    case 3: typeName = "Оптовик (-8%/-5%)"; break;
+                }
+                const nakladnoyData = {
+                    id: Date.now(),
+                    type: typeName,
+                    date: dateTime,
+                    content: fullText,
+                    total: totalAfterDiscount,
+                    products: allProducts.map(p => ({
+                        name: p.name,
+                        blocks: p.blocks,
+                        price: p.price,
+                        sum: p.sumAfter,
+                        discountPercent: p.discountPercent
+                    })),
+                    fullText: fullText
+                };
+                saveToHistory(nakladnoyData);
+            }
+        }
+
+        // History Management
+        function saveToHistory(nakladnoyData) {
+            nakladnoyHistory.unshift(nakladnoyData);
+            if (nakladnoyHistory.length > 50) {
+                nakladnoyHistory = nakladnoyHistory.slice(0, 50);
+            }
+            localStorage.setItem('nakladnoyHistory', JSON.stringify(nakladnoyHistory));
+        }
+
+        function loadHistory() {
+            const savedHistory = localStorage.getItem('nakladnoyHistory');
+            if (savedHistory) {
+                nakladnoyHistory = JSON.parse(savedHistory);
+            }
+        }
+
+        function displayHistory() {
+            const historyContent = document.getElementById('historyContent');
+            if (nakladnoyHistory.length === 0) {
+                historyContent.innerHTML = '<div class="empty-message">История пуста</div>';
+                return;
+            }
+            let html = '';
+            nakladnoyHistory.forEach(item => {
+                html += `
+                    <div class="history-item" onclick="viewHistoryItem(${item.id})">
+                        <div class="history-date">${item.date}</div>
+                        <div class="history-type">${item.type}</div>
+                        <div class="history-total">${formatNumber(item.total)} UZS</div>
+                    </div>
+                `;
+            });
+            historyContent.innerHTML = html;
+        }
+
+        function viewHistoryItem(id) {
+            const item = nakladnoyHistory.find(i => i.id === id);
+            if (item) {
+                document.getElementById('modalTitle').textContent = item.type;
+                document.getElementById('modalDateTime').textContent = `Дата: ${item.date}`;
+                document.getElementById('modalNakladnoyContent').innerText = item.content;
+                document.getElementById('modalTotal').textContent = `ИТОГО: ${formatNumber(item.total)} UZS`;
+                currentNakladnoyText = item.fullText;
+                closeModal('historyModal');
+                document.getElementById('nakladnoyModal').classList.add('show');
+            }
+        }
+
+        function clearHistory() {
+            if (confirm("Вы уверены, что хотите очистить всю историю?")) {
+                nakladnoyHistory = [];
+                localStorage.removeItem('nakladnoyHistory');
+                displayHistory();
+                showNotification("История очищена!");
+            }
+        }
+
+        // Copy Function
+        function copyNakladnoy() {
+            if(!currentNakladnoyText || currentNakladnoyText.includes("Hech qanday mahsulot tanlanmadi")) {
+                showNotification("Nusxalash uchun ma'lumot yo'q!", true);
+                return;
+            }
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(currentNakladnoyText).then(() => {
+                    showNotification("Накладной nusxalandi!");
+                }).catch(err => {
+                    fallbackCopy(currentNakladnoyText);
+                });
+            } else {
+                fallbackCopy(currentNakladnoyText);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showNotification("Накладной nusxalandi!");
+            } catch (err) {
+                showNotification("Nusxalashda xatolik!", true);
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Reset Function
+        function resetAll() {
+            if (confirm("Вы уверены, что хотите сбросить все данные?")) {
+                document.querySelectorAll('input').forEach(input => {
+                    input.value = "0";
+                });
+                showNotification("Все данные сброшены!");
+            }
+        }
+
+        // Notification
+        function showNotification(message, isError = false) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            if (isError) {
+                notification.classList.add('error');
+            } else {
+                notification.classList.remove('error');
+            }
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Telegram
+        async function sendToTelegram(type, total, productsList, dateTime) {
+            try {
+                let productsText = "";
+                productsList.forEach(p => {
+                    productsText += `\n• ${p.name}: ${p.blocks} блок = ${p.sum.toLocaleString()} UZS`;
+                    if (p.discountPercent) {
+                        productsText += ` (скидка ${p.discountPercent}%)`;
+                    }
+                });
+                
+                const message = `📊 НОВЫЙ ЗАКАЗ 📊\n━━━━━━━━━━━━━━━━━\n📝 Тип: ${type}\n🕒 Время: ${dateTime}\n💰 Итого: ${total.toLocaleString()} UZS\n━━━━━━━━━━━━━━━━━\n📦 Товары:${productsText}\n━━━━━━━━━━━━━━━━━`;
+                
+                const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+                fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        chat_id: CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                }).catch(err => console.log("Telegram error:", err));
+            } catch(e) {
+                console.log("Error:", e);
+            }
+        }
+
+        // Close modals on outside click
+        window.onclick = function(event) {
+            const nakladnoyModal = document.getElementById('nakladnoyModal');
+            const historyModal = document.getElementById('historyModal');
+            const optavikOptionsModal = document.getElementById('optavikOptionsModal');
+            
+            if (event.target == nakladnoyModal) {
+                nakladnoyModal.classList.remove('show');
+            }
+            if (event.target == historyModal) {
+                historyModal.classList.remove('show');
+            }
+            if (event.target == optavikOptionsModal) {
+                optavikOptionsModal.classList.remove('show');
+            }
+        }
+
+        // Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                document.getElementById('nakladnoyModal').classList.remove('show');
+                document.getElementById('historyModal').classList.remove('show');
+                document.getElementById('optavikOptionsModal').classList.remove('show');
+                closeImageModal();
+            }
+        });
+    </script>
+</body>
+</html>
